@@ -14,7 +14,7 @@ main(int argc, char *argv[])
     
     printf("Example 2:\n");
     memdump("S", "a string");
-    
+
     printf("Example 3:\n");
     char *s = "another";
     memdump("s", (char *) &s);
@@ -26,16 +26,16 @@ main(int argc, char *argv[])
       char byte;
       char bytes[8];
     } example;
-    
+
     example.ptr = "hello";
     example.num1 = 1819438967;
     example.num2 = 100;
     example.byte = 'z';
     strcpy(example.bytes, "xyzzy");
-    
+
     printf("Example 4:\n");
     memdump("pihcS", (char*) &example);
-    
+
     printf("Example 5:\n");
     memdump("sccccc", (char*) &example);
   } else if(argc == 2){
@@ -58,8 +58,33 @@ main(int argc, char *argv[])
 }
 
 void
-memdump(char *fmt, char *data)
-{
-  // Your code here.
-
+memdump(char *fmt, char *data) {
+  int skipbytes = 0;
+  for (int i = 0; fmt[i] != '\0'; i++) {
+    switch(fmt[i]) {
+      case 'i':
+        printf("%d\n", *((int*) (data + skipbytes)));
+        skipbytes += 4;
+        break;
+      case 'S':
+        printf("%s\n", (char *)(data + skipbytes));
+        break;
+      case 's':
+        printf("%s\n", *(char **) (data + skipbytes));
+        skipbytes += 8;
+        break;
+      case 'p':
+        printf("%lx\n", *(long *) (data + skipbytes));
+        skipbytes += 8;
+        break;
+      case 'c':
+        printf("%c\n", *(char *) (data + skipbytes));
+        skipbytes += 1;
+        break;
+      case 'h':
+        printf("%d\n", *(short *) (data + skipbytes));
+        skipbytes += 2;
+        break;
+    }
+  }
 }
