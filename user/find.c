@@ -24,7 +24,7 @@ fmtname(char *path)
     return buf;
 }
 
-void find(char *path, char *filename) {
+void find(char *path, char *filename, char **argv) {
     char buf[512], *p;
     int fd;
     struct dirent de;
@@ -68,11 +68,32 @@ void find(char *path, char *filename) {
                 }
 
                 if (strcmp(de.name, filename) == 0) {
-                    printf("%s\n", buf);
+                    if (argv[3] != 0 && strcmp(argv[3], "-exec") == 0) {
+
+                        char *exec_argv[32];
+                        int i = 0;
+
+                        for (int j = 4; argv[j] != 0; j++) {
+                            exec_argv[i++] = argv[j];
+                        }
+
+                        exec_argv[i++] = buf;
+                        exec_argv[i] = 0;
+
+                        if (fork() == 0) {
+                            exec(exec_argv[0], exec_argv);
+                            printf("find: exec failed\n");
+                            exit(1);
+                        } else {
+                            wait(0);
+                        }
+                    } else {
+                        printf("%s\n", buf);
+                    }
                 }
 
                 if (st.type == T_DIR && strcmp(de.name, ".") != 0 && strcmp(de.name, "..") != 0) {
-                    find(buf, filename);
+                    find(buf, filename, argv);
                 }
             }
             break;
@@ -81,10 +102,11 @@ void find(char *path, char *filename) {
 }
 
 int main(int argc, char **argv) {
-    if (argc != 3) {
+    if (argc < 3) {
         printf("Usage: find <path> <filename>\n");
     }
     char *path = argv[1];
     char *filename = argv[2];
-    find(path, filename);
+    find(path, filename, argv);
+    exit(0);
 }
